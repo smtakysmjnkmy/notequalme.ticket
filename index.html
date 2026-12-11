@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="≠ME 13thシングル ノイミー盤発売記念イベントの所持チケット枚数を、日程・メンバー・部ごとに数えて確認できるファンメイドのチケット帳です。">
+<style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+[hidden]{display:none!important}
+</style>
+<title>ノイミー盤チケット帳</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+<style>
+/* Layout: official-timetable grid (member rows x part columns), sticky date tabs, floating +1/-1 switch.
+   Mint = 個別お話し会, sky blue = ツーショット撮影会, filled cell = tickets in hand. */
+:root{
+  --bg:#f3f7f7; --surface:#ffffff; --ink:#18272b; --ink2:#586b70; --line:#d5e0e2;
+  --head:#6b787d; --head-on:#ffffff;
+  --talk-bg:#ccf6e8; --talk-fg:#3f8a78; --talk-hi:#0e8a70; --talk-on:#ffffff;
+  --shot-bg:#d2e7fb; --shot-fg:#4a82b8; --shot-hi:#2670c4; --shot-on:#ffffff;
+  --sum-bg:#dcebee; --na:#e9eeef; --na-fg:#7d8e92;
+  --danger:#b92f48; --danger-on:#ffffff;
+  --pill:#18272b; --pill-on:#ffffff;
+  --font:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  --num:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1719; --surface:#162023; --ink:#e5eff1; --ink2:#93a8ad; --line:#26363b;
+    --head:#2a3a40; --head-on:#e5eff1;
+    --talk-bg:#0f3a30; --talk-fg:#4fb89c; --talk-hi:#2bbf9a; --talk-on:#03211a;
+    --shot-bg:#12304b; --shot-fg:#6fb0ef; --shot-hi:#5aa9ef; --shot-on:#04192e;
+    --sum-bg:#1d3a41; --na:#1b272b; --na-fg:#62767b;
+    --danger:#ff7d92; --danger-on:#2a0a12;
+    --pill:#e5eff1; --pill-on:#0f1719;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1719; --surface:#162023; --ink:#e5eff1; --ink2:#93a8ad; --line:#26363b;
+  --head:#2a3a40; --head-on:#e5eff1;
+  --talk-bg:#0f3a30; --talk-fg:#4fb89c; --talk-hi:#2bbf9a; --talk-on:#03211a;
+  --shot-bg:#12304b; --shot-fg:#6fb0ef; --shot-hi:#5aa9ef; --shot-on:#04192e;
+  --sum-bg:#1d3a41; --na:#1b272b; --na-fg:#62767b;
+  --danger:#ff7d92; --danger-on:#2a0a12;
+  --pill:#e5eff1; --pill-on:#0f1719;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding-block:12px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+
+.hero{padding:6px 0 14px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.04em;color:var(--ink2)}
+h1{margin:2px 0 12px;font-size:22px;line-height:1.25;font-weight:900;text-wrap:balance}
+.sum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 22px}
+.lbl{margin:0 0 2px;font-size:12px;font-weight:700;color:var(--ink2)}
+.big{display:flex;align-items:baseline}
+.big .num{font-size:76px;line-height:.85;font-weight:700}
+.big .u{margin-left:4px;font-size:18px;font-weight:700}
+.split{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 5px;border-radius:999px;font-size:13px;font-weight:700;color:var(--ink)}
+.chip i{font-style:normal;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.chip b{font:700 19px/1 var(--num);font-variant-numeric:tabular-nums}
+.chip.talk{background:var(--talk-bg)}
+.chip.talk i{background:var(--talk-hi);color:var(--talk-on)}
+.chip.shot{background:var(--shot-bg)}
+.chip.shot i{background:var(--shot-hi);color:var(--shot-on)}
+.mini{margin:0;font-size:12px;color:var(--ink2)}
+.mini b{font:700 14px var(--num);color:var(--ink);font-variant-numeric:tabular-nums}
+
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:grid;grid-template-columns:auto auto auto minmax(0,1fr);grid-template-rows:auto auto;gap:6px;padding:8px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.rowlbl{align-self:center;font-size:10px;font-weight:700;line-height:1.2;color:var(--ink2);white-space:nowrap}
+.rowlbl.r1{grid-row:1;grid-column:3}
+.rowlbl.r2{grid-row:2;grid-column:3}
+.trow{position:relative;display:flex;gap:6px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.trow::-webkit-scrollbar{display:none}
+.trow.r1{grid-row:1;grid-column:4}
+.trow.r2{grid-row:2;grid-column:4}
+.tab{flex:0 0 max(46px,calc((100% - 24px)/5));padding:4px 2px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+.tab.all,.tab.mem{grid-column:1;min-width:46px;padding:4px 8px}
+.tab.all{grid-row:1}
+.tab.mem{grid-row:2}
+.tab.slot{grid-column:2;grid-row:1 / 3;min-width:46px;padding:4px 8px}
+.grid>.slc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 3px}
+.slc .dot{color:var(--na-fg);font:600 16px var(--num)}
+.pn{display:block;max-width:100%;padding:1px 6px;border-radius:5px;font-size:12px;font-weight:700;line-height:1.4;text-decoration:none;text-align:center;overflow-wrap:anywhere}
+.pn.talk{background:var(--talk-hi);color:var(--talk-on)}
+.pn.shot{background:var(--shot-hi);color:var(--shot-on)}
+.pn small{display:inline-block;font:700 11px var(--num)}
+.slempty{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:var(--sum-bg);font-size:12px;color:var(--ink2)}
+.tab .d{font-weight:700;font-size:13px;white-space:nowrap}
+.tab .d small{margin-left:1px;font-size:9.5px;font-weight:500;opacity:.75}
+.tab .c{font:600 12px var(--num);font-variant-numeric:tabular-nums}
+.tab[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.strip{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:16px 0 8px}
+.strip h2{margin:0;font-size:16px;line-height:1.35;font-weight:900;text-wrap:balance}
+.venue{margin:2px 0 0;font-size:12px;color:var(--ink2)}
+.note{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--danger)}
+.ovh{margin:20px 0 6px;font-size:13px;font-weight:900}
+.strip-r{display:flex;align-items:baseline;flex:0 0 auto}
+.strip-r .num{font-size:36px;line-height:1;font-weight:700}
+.strip-r .u{margin-left:2px;font-size:13px;font-weight:700}
+.hint{margin:0 0 10px;font-size:12px;color:var(--ink2)}
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:var(--ink2)}
+.sortbar span{margin-right:2px;font-weight:700}
+.sortbar button{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.sortbar button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sorthint{margin:-2px 0 8px;font-size:11.5px;color:var(--ink2)}
+.picker{display:flex;gap:6px;margin:0 0 10px}
+.picker select{flex:1;min-width:0;height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 15px var(--font)}
+.pk{flex:0 0 44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;cursor:pointer;touch-action:manipulation}
+.grid>a.who{text-decoration:none;color:inherit}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:0 0 8px;font-size:12px}
+.legend span.k{display:inline-flex;align-items:center;gap:6px}
+.legend .chip{padding:0;gap:0;background:none}
+.legend .chip i{width:20px;height:20px}
+
+.grid{--namew:5.4rem;display:grid;grid-template-columns:var(--namew) repeat(var(--cols),minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.grid>*{background:var(--surface);min-height:50px;min-width:0}
+.grid>.hd{min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;background:var(--head);color:var(--head-on);font-size:12px;line-height:1.2;text-align:center}
+.grid>.hd b{font-size:13px}
+.grid>.hd small{font:500 11.5px var(--num);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.grid>.hd.who{align-items:flex-start;padding-left:8px}
+.grid>.who{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 8px}
+.nm{font-weight:700;font-size:12.5px;line-height:1.25}
+.rt{font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.grid>.cell{position:relative;display:grid;place-items:center;margin:0;padding:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cell .n{font:600 25px/1 var(--num);font-variant-numeric:tabular-nums}
+.cell .t{position:absolute;left:5px;top:3px;font-size:10px;font-weight:700;line-height:1}
+.grid>.cell.talk{background:var(--talk-bg)}
+.cell.talk .n,.cell.talk .t{color:var(--talk-fg)}
+.grid>.cell.talk.has{background:var(--talk-hi)}
+.cell.talk.has .n,.cell.talk.has .t{color:var(--talk-on)}
+.grid>.cell.shot{background:var(--shot-bg)}
+.cell.shot .n,.cell.shot .t{color:var(--shot-fg)}
+.grid>.cell.shot.has{background:var(--shot-hi)}
+.cell.shot.has .n,.cell.shot.has .t{color:var(--shot-on)}
+body[data-mode="sub"] .grid>.cell{box-shadow:inset 0 0 0 2px var(--danger)}
+.cell.pulse .n{animation:pop .22s ease-out}
+@keyframes pop{0%{transform:scale(.75)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.grid>.na{background:repeating-linear-gradient(135deg,var(--na) 0 6px,var(--surface) 6px 12px)}
+.grid>.na.span{grid-column:2 / -1;display:grid;place-items:center;background:var(--na);color:var(--na-fg);font-size:12px;font-weight:700}
+
+.ovc{display:grid;place-items:center;margin:0;padding:0;border:0;font:600 19px var(--num);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.grid>button.ovc{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.grid>.ovc.has{background:var(--sum-bg);color:var(--ink)}
+.grid>.ovc.na2{background:var(--na);color:var(--na-fg);font-size:14px}
+.grid>.ovc.tot{font-weight:700;font-size:21px;color:var(--ink)}
+.grid>.foot{background:var(--sum-bg);color:var(--ink);font-weight:700}
+.grid>.who.foot{font-size:12.5px;justify-content:center}
+
+.times{margin-top:18px}
+.times h3{margin:0 0 6px;font-size:12px;letter-spacing:.06em;color:var(--ink2)}
+.times ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.times li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
+.times li b{min-width:2.2em}
+.times .cut{color:var(--ink2)}
+.status{margin:22px 0 0;font-size:11.5px;color:var(--ink2)}
+
+.mode{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--pill);box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.mode button{min-width:92px;height:44px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--pill-on);font:700 20px var(--num);cursor:pointer;opacity:.7;touch-action:manipulation}
+.mode button.on{background:var(--pill-on);color:var(--pill);opacity:1}
+.mode button.on.sub{background:var(--danger);color:var(--danger-on)}
+.mode button:focus-visible{outline-color:var(--pill-on)}
+@media (prefers-reduced-motion:reduce){.cell.pulse .n{animation:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="hero" id="hero">
+    <p class="eyebrow">≠ME 13thシングル ノイミー盤発売記念</p>
+    <h1>ノイミー盤 チケット帳</h1>
+    <div class="sum">
+      <div>
+        <p class="lbl">所持チケット 合計</p>
+        <div class="big"><span class="num" id="tTotal">0</span><span class="u">枚</span></div>
+      </div>
+      <div class="split">
+        <span class="chip talk"><i>話</i>個別お話し会 <b id="tK">0</b></span>
+        <span class="chip shot"><i>撮</i>ツーショット <b id="tS">0</b></span>
+        <p class="mini">オフライン <b id="tOff">0</b>枚 ／ オンライン <b id="tOn">0</b>枚</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="日程"></nav>
+  <main id="view"></main>
+  <p class="status" id="status"></p>
+</div>
+
+<div class="mode" id="mode" role="group" aria-label="タップしたときの動作" hidden>
+  <button type="button" id="mAdd" class="on" aria-pressed="true">＋1</button>
+  <button type="button" id="mSub" aria-pressed="false">−1</button>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var NAMES=['尾木波菜','落合希来里','蟹沢萌子','河口夏音','川中子奈月心','櫻井もも','鈴木瞳美','谷崎早耶','冨田菜々風','永田詩央里','本田珠由記','林澪花','宮野陽菜','吉野心春'];
+/* K = 個別お話し会, S = ツーショット撮影会 / 2ショット写真会, - = 枠なし */
+var SCHED_OFF=['KKSS','-SKK','KKSS','-SKK','-SKK','SSKK','SSKK','KKSS','KKSS','KKSS','SSKK','SK--','SK--','SK--'];
+var SCHED_ON =['KSKKK','---KS','KKKSK','---KS','-KS--','--KKS','KKSKK','KKKSK','KSKKK','KKSKK','KSKKK','---KS','---KS','--KS-'];
+var PARTS_OFF=[['11:00–12:30','12:00'],['13:00–14:30','14:00'],['15:30–17:00','16:30'],['17:30–19:00','18:30']];
+var PARTS_ON =[['10:00–11:30','11:00'],['12:00–13:30','13:00'],['14:30–16:00','15:30'],['16:30–18:00','17:30'],['18:30–20:00','19:30']];
+/* 2/3 オンライン個別お話し会：第1部・第2部のみ。メンバー別の枠は未確認のため、全員・個別お話し会として登録 */
+var PARTS_0203=[['17:00–18:30','18:00'],['19:00–20:30','20:00']];
+var SCHED_0203=NAMES.map(function(){return 'KK';});
+var EVENTS=[
+  {id:'on0203',tab:'2/3',wd:'水',full:'2027年2月3日（水）',sub:'オンライン個別お話し会',kind:'on',parts:PARTS_0203,sched:SCHED_0203,skip:[]},
+  {id:'feb14',tab:'2/14',wd:'日',full:'2027年2月14日（日）',sub:'会場：パシフィコ横浜',kind:'off',skip:[11],note:'林澪花は、スケジュールの都合により不参加です。'},
+  {id:'feb21',tab:'2/21',wd:'日',full:'2027年2月21日（日）',sub:'会場：幕張メッセ',kind:'off',skip:[]},
+  {id:'mar7',tab:'3/7',wd:'日',full:'2027年3月7日（日）',sub:'会場：幕張メッセ',kind:'off',skip:[]},
+  {id:'mar22',tab:'3/22',wd:'祝',full:'2027年3月22日（月・祝）',sub:'会場：幕張メッセ',kind:'off',skip:[4],note:'川中子奈月心は、スケジュールの都合により不参加です。'},
+  {id:'apr17',tab:'4/17',wd:'土',full:'2027年4月17日（土）',sub:'会場：東京ビッグサイト',kind:'off',skip:[]},
+  {id:'on0228',tab:'2/28',wd:'日',full:'2027年2月28日（日）',sub:'オンライン個別お話し会・オンライン2ショット写真会',kind:'on',skip:[]},
+  {id:'on0321',tab:'3/21',wd:'日',full:'2027年3月21日（日）',sub:'オンライン個別お話し会・オンライン2ショット写真会',kind:'on',skip:[]},
+  {id:'on0424',tab:'4/24',wd:'土',full:'2027年4月24日（土）',sub:'オンライン個別お話し会・オンライン2ショット写真会',kind:'on',skip:[]},
+  {id:'on0516',tab:'5/16',wd:'日',full:'2027年5月16日（日）',sub:'オンライン個別お話し会・オンライン2ショット写真会',kind:'on',skip:[]},
+  {id:'on0530',tab:'5/30',wd:'日',full:'2027年5月30日（日）',sub:'オンライン個別お話し会・オンライン2ショット写真会',kind:'on',skip:[]}
+];
+
+var LS='neme13-tickets-v1';
+var counts={}, cur='list', mode='add', pulse=null, sortMode='def', orders={}, selMem=0;
+var view=document.getElementById('view');
+function $(id){return document.getElementById(id);}
+
+function partsOf(ev){return ev.parts||(ev.kind==='on'?PARTS_ON:PARTS_OFF);}
+function slotOf(ev,mi,p){
+  if(ev.skip.indexOf(mi)>=0) return null;
+  var s=(ev.sched||(ev.kind==='on'?SCHED_ON:SCHED_OFF))[mi].charAt(p);
+  return s==='-'?null:s;
+}
+function kk(ev,mi,p){return ev.id+'.'+mi+'.'+(p+1);}
+function typeName(ev,s){return s==='K'?'個別お話し会':(ev.kind==='on'?'2ショット写真会':'ツーショット撮影会');}
+
+function clean(src){
+  var out={};
+  if(!src||typeof src!=='object') return out;
+  EVENTS.forEach(function(ev){
+    NAMES.forEach(function(_n,mi){
+      partsOf(ev).forEach(function(_p,p){
+        if(!slotOf(ev,mi,p)) return;
+        var key=kk(ev,mi,p), v=src[key];
+        if(typeof v==='number'&&isFinite(v)){
+          v=Math.max(0,Math.min(99,Math.floor(v)));
+          if(v>0) out[key]=v;
+        }
+      });
+    });
+  });
+  return out;
+}
+
+function loadLocal(){
+  try{var s=localStorage.getItem(LS); if(s) return clean(JSON.parse(s));}catch(e){}
+  return {};
+}
+function saveLocal(){
+  try{localStorage.setItem(LS,JSON.stringify(counts));}catch(e){}
+}
+
+function setStatus(){
+  $('status').textContent='枚数はこの端末のブラウザに保存されます。別のスマホやパソコンには引き継がれません。';
+}
+
+function stats(){
+  var st={total:0,K:0,S:0,off:0,on:0,ev:{},mem:[]};
+  EVENTS.forEach(function(ev){st.ev[ev.id]={total:0,K:0,S:0};});
+  NAMES.forEach(function(){st.mem.push({total:0,ev:{}});});
+  EVENTS.forEach(function(ev){
+    NAMES.forEach(function(_n,mi){
+      partsOf(ev).forEach(function(_p,p){
+        var s=slotOf(ev,mi,p); if(!s) return;
+        var n=counts[kk(ev,mi,p)]||0; if(!n) return;
+        st.total+=n; st[s]+=n; st[ev.kind]+=n;
+        var e=st.ev[ev.id]; e.total+=n; e[s]+=n;
+        var m=st.mem[mi]; m.total+=n; m.ev[ev.id]=(m.ev[ev.id]||0)+n;
+      });
+    });
+  });
+  return st;
+}
+
+function renderHero(st){
+  $('tTotal').textContent=st.total;
+  $('tK').textContent=st.K;
+  $('tS').textContent=st.S;
+  $('tOff').textContent=st.off;
+  $('tOn').textContent=st.on;
+}
+
+function tabHtml(ev,st){
+  var n=st.ev[ev.id].total;
+  return '<a class="tab" href="#'+ev.id+'"'+(cur===ev.id?' aria-current="page"':'')+'><span class="d">'+(ev.chip||ev.tab)+(ev.wd?'<small>'+ev.wd+'</small>':'')+'</span><span class="c">'+(n?n+'枚':'–')+'</span></a>';
+}
+function renderTabs(st){
+  var h='<a class="tab all" href="#list"'+(cur==='list'?' aria-current="page"':'')+'><span class="d">一覧</span><span class="c">'+(st.total?st.total+'枚':'–')+'</span></a>';
+  var mt=st.mem[selMem].total;
+  h+='<a class="tab mem" href="#member-'+selMem+'"'+(cur==='member'?' aria-current="page"':'')+'><span class="d">個人</span><span class="c">'+(mt?mt+'枚':'–')+'</span></a>';
+  h+='<a class="tab slot" href="#slots"'+(cur==='slots'?' aria-current="page"':'')+'><span class="d">枠別</span><span class="c">名前</span></a>';
+  h+='<span class="rowlbl r1">オンライン</span><div class="trow r1">';
+  EVENTS.forEach(function(ev){if(ev.kind==='on') h+=tabHtml(ev,st);});
+  h+='</div><span class="rowlbl r2">対面</span><div class="trow r2">';
+  EVENTS.forEach(function(ev){if(ev.kind==='off') h+=tabHtml(ev,st);});
+  h+='</div>';
+  $('tabs').innerHTML=h;
+}
+
+/* 並び順は表示を切り替えたときと、並び順ボタンを押したときだけ計算し直す。
+   タップで枚数が変わっても行は動かない（連続タップ中に行が逃げないように）。 */
+function getOrder(key,valFn,skipFn){
+  if(orders[key]) return orders[key];
+  var idx=NAMES.map(function(_n,i){return i;});
+  if(sortMode!=='def'){
+    var dir=sortMode==='desc'?-1:1;
+    idx.sort(function(a,b){
+      var sa=!!(skipFn&&skipFn(a)), sb=!!(skipFn&&skipFn(b));
+      if(sa!==sb) return sa?1:-1;
+      var d=(valFn(a)-valFn(b))*dir;
+      return d||a-b;
+    });
+  }
+  orders[key]=idx;
+  return idx;
+}
+function sortBar(){
+  var opts=[['def','公式順'],['desc','多い順'],['asc','少ない順']];
+  var h='<div class="sortbar" role="group" aria-label="並び順"><span>並び順</span>';
+  opts.forEach(function(o){h+='<button type="button" data-sort="'+o[0]+'" aria-pressed="'+(sortMode===o[0])+'">'+o[1]+'</button>';});
+  h+='</div>';
+  if(sortMode!=='def') h+='<p class="sorthint">タップしても並びはすぐには変わりません。もう一度ボタンを押すと並べ替え直します。</p>';
+  return h;
+}
+
+function eventView(ev,st){
+  var parts=partsOf(ev), n=parts.length, e=st.ev[ev.id];
+  var h='<section class="strip"><div><h2>'+ev.full+'</h2><p class="venue">'+ev.sub+'</p>'+(ev.note?'<p class="note">'+ev.note+'</p>':'')+'</div>'+
+        '<div class="strip-r"><span class="num">'+e.total+'</span><span class="u">枚</span></div></section>';
+  h+='<p class="hint">マスをタップすると1枚増えます。減らすときは下のスイッチを「−1」に切り替えてください。名前をタップすると、その人の個人画面に移動します。</p>';
+  var hasShot=false;
+  NAMES.forEach(function(_n,mi){for(var q=0;q<n;q++){if(slotOf(ev,mi,q)==='S') hasShot=true;}});
+  h+='<p class="legend"><span class="k"><span class="chip talk"><i>話</i></span>個別お話し会</span>'+(hasShot?'<span class="k"><span class="chip shot"><i>撮</i></span>'+(ev.kind==='on'?'2ショット写真会':'ツーショット撮影会')+'</span>':'')+'</p>';
+  h+=sortBar();
+  h+='<div class="grid" style="--cols:'+n+'">';
+  h+='<div class="hd who">メンバー</div>';
+  parts.forEach(function(pt,i){h+='<div class="hd"><b>'+(i+1)+'部</b><small>'+pt[0].slice(0,5)+'</small></div>';});
+  getOrder('ev:'+ev.id,function(mi){return st.mem[mi].ev[ev.id]||0;},function(mi){return ev.skip.indexOf(mi)>=0;}).forEach(function(mi){
+    var name=NAMES[mi];
+    var skipped=ev.skip.indexOf(mi)>=0;
+    var rt=st.mem[mi].ev[ev.id]||0;
+    h+='<a class="who" href="#member-'+mi+'"><span class="nm">'+name+'</span><span class="rt">'+(skipped?'':(rt?rt+'枚':'–'))+'</span></a>';
+    if(skipped){h+='<div class="na span">不参加</div>';return;}
+    for(var p=0;p<n;p++){
+      var s=slotOf(ev,mi,p);
+      if(!s){h+='<div class="na"></div>';continue;}
+      var key=kk(ev,mi,p), c=counts[key]||0;
+      h+='<button type="button" class="cell '+(s==='K'?'talk':'shot')+(c?' has':'')+(pulse===key?' pulse':'')+'" data-k="'+key+'" aria-label="'+name+' '+(p+1)+'部 '+typeName(ev,s)+' '+c+'枚"><span class="t">'+(s==='K'?'話':'撮')+'</span><span class="n">'+c+'</span></button>';
+    }
+  });
+  h+='</div>';
+  h+='<section class="times"><h3>各部の時間</h3><ul>';
+  parts.forEach(function(pt,i){
+    h+='<li><b>'+(i+1)+'部</b><span>'+pt[0]+'</span><span class="cut">'+(ev.kind==='on'?'受付終了 ':'新規入場受付締切 ')+pt[1]+'</span></li>';
+  });
+  h+='</ul></section>';
+  return h;
+}
+
+function memberSection(title,evs,mi,st){
+  var parts=partsOf(evs[0]), n=parts.length, name=NAMES[mi];
+  var h='<h3 class="ovh">'+title+'</h3><div class="grid" style="--cols:'+n+'">';
+  h+='<div class="hd who">日程</div>';
+  parts.forEach(function(pt,i){h+='<div class="hd"><b>'+(i+1)+'部</b><small>'+pt[0].slice(0,5)+'</small></div>';});
+  evs.forEach(function(ev){
+    var skipped=ev.skip.indexOf(mi)>=0, rt=st.mem[mi].ev[ev.id]||0;
+    h+='<a class="who" href="#'+ev.id+'"><span class="nm">'+ev.tab+'（'+ev.wd+'）</span><span class="rt">'+(skipped?'':(rt?rt+'枚':'–'))+'</span></a>';
+    if(skipped){h+='<div class="na span">不参加</div>';return;}
+    for(var p=0;p<n;p++){
+      var s=slotOf(ev,mi,p);
+      if(!s){h+='<div class="na"></div>';continue;}
+      var key=kk(ev,mi,p), c=counts[key]||0;
+      h+='<button type="button" class="cell '+(s==='K'?'talk':'shot')+(c?' has':'')+(pulse===key?' pulse':'')+'" data-k="'+key+'" aria-label="'+name+' '+(ev.kind==='on'?'オンライン ':'')+ev.tab+' '+(p+1)+'部 '+typeName(ev,s)+' '+c+'枚"><span class="t">'+(s==='K'?'話':'撮')+'</span><span class="n">'+c+'</span></button>';
+    }
+  });
+  return h+'</div>';
+}
+function memberView(st){
+  var mi=selMem, name=NAMES[mi], m=st.mem[mi];
+  var opts=NAMES.map(function(nm,i){
+    var t=st.mem[i].total;
+    return '<option value="'+i+'"'+(i===mi?' selected':'')+'>'+nm+(t?'（'+t+'枚）':'')+'</option>';
+  }).join('');
+  var h='<div class="picker" style="margin-top:14px"><button type="button" class="pk" data-step="-1" aria-label="前のメンバー">◀</button><select id="memSel" aria-label="メンバーを選ぶ">'+opts+'</select><button type="button" class="pk" data-step="1" aria-label="次のメンバー">▶</button></div>';
+  h+='<section class="strip"><div><h2>'+name+'</h2><p class="venue">対面 '+kindSum(m,'off')+'枚 ／ オンライン '+kindSum(m,'on')+'枚</p></div><div class="strip-r"><span class="num">'+m.total+'</span><span class="u">枚</span></div></section>';
+  h+='<p class="hint">マスをタップすると1枚増えます。減らすときは下のスイッチを「−1」に切り替えてください。日程をタップすると、その日の全員分の画面に移動します。</p>';
+  h+='<p class="legend"><span class="k"><span class="chip talk"><i>話</i></span>個別お話し会</span><span class="k"><span class="chip shot"><i>撮</i></span>ツーショット撮影会・2ショット写真会</span></p>';
+  var offs=EVENTS.filter(function(e){return e.kind==='off';});
+  var ons=EVENTS.filter(function(e){return e.kind==='on'&&!e.parts;});
+  h+=memberSection('対面',offs,mi,st);
+  EVENTS.forEach(function(ev){
+    if(ev.kind==='on'&&ev.parts) h+=memberSection('オンライン '+ev.tab+'（個別お話し会のみ）',[ev],mi,st);
+  });
+  h+=memberSection('オンライン',ons,mi,st);
+  return h;
+}
+var SURN=['尾木','落合','蟹沢','河口','川中子','櫻井','鈴木','谷崎','冨田','永田','本田','林','宮野','吉野'];
+function slotsSection(title,evs,st){
+  var parts=partsOf(evs[0]), n=parts.length;
+  var h='<h3 class="ovh">'+title+'</h3><div class="grid" style="--cols:'+n+'">';
+  h+='<div class="hd who">日程</div>';
+  parts.forEach(function(pt,i){h+='<div class="hd"><b>'+(i+1)+'部</b><small>'+pt[0].slice(0,5)+'</small></div>';});
+  evs.forEach(function(ev){
+    var tot=st.ev[ev.id].total;
+    h+='<a class="who" href="#'+ev.id+'"><span class="nm">'+ev.tab+'（'+ev.wd+'）</span><span class="rt">'+(tot?tot+'枚':'–')+'</span></a>';
+    for(var p=0;p<n;p++){
+      var items='';
+      for(var mi=0;mi<NAMES.length;mi++){
+        var s=slotOf(ev,mi,p); if(!s) continue;
+        var c=counts[kk(ev,mi,p)]||0; if(!c) continue;
+        items+='<a class="pn '+(s==='K'?'talk':'shot')+'" href="#member-'+mi+'" title="'+NAMES[mi]+'">'+SURN[mi]+' <small>×'+c+'</small></a>';
+      }
+      h+='<div class="slc">'+(items||'<span class="dot">·</span>')+'</div>';
+    }
+  });
+  return h+'</div>';
+}
+function slotsView(st){
+  var h='<div class="strip"><div><h2>枠ごとの所持メンバー</h2><p class="venue">チケットを持っているメンバーの名字が、日程・部ごとに並びます。</p></div><div class="strip-r"><span class="num">'+st.total+'</span><span class="u">枚</span></div></div>';
+  h+='<p class="hint">名字をタップすると、そのメンバーの個人画面に移動します。日程をタップすると、その日の入力画面に移動します。名字の横の「×2」は、その枠の所持枚数です。</p>';
+  h+='<p class="legend"><span class="k"><span class="pn talk">名字</span>個別お話し会</span><span class="k"><span class="pn shot">名字</span>ツーショット撮影会・2ショット写真会</span></p>';
+  if(!st.total) h+='<p class="slempty">まだ枚数が入っていません。各日程の画面でマスをタップすると、ここに名前が出ます。</p>';
+  var offs=EVENTS.filter(function(e){return e.kind==='off';});
+  var ons=EVENTS.filter(function(e){return e.kind==='on'&&!e.parts;});
+  h+=slotsSection('対面',offs,st);
+  EVENTS.forEach(function(ev){
+    if(ev.kind==='on'&&ev.parts) h+=slotsSection('オンライン '+ev.tab+'（個別お話し会のみ）',[ev],st);
+  });
+  h+=slotsSection('オンライン',ons,st);
+  return h;
+}
+function kindSum(m,kind){
+  var s=0;
+  EVENTS.forEach(function(ev){if(ev.kind===kind) s+=m.ev[ev.id]||0;});
+  return s;
+}
+function ovGrid(kind,st){
+  var evs=EVENTS.filter(function(ev){return ev.kind===kind;});
+  var label=kind==='on'?'オンライン ':'';
+  var h='<div class="grid" style="--cols:'+(evs.length+1)+'">';
+  h+='<div class="hd who">メンバー</div>';
+  evs.forEach(function(ev){h+='<div class="hd"><b>'+ev.tab+'</b></div>';});
+  h+='<div class="hd"><b>計</b></div>';
+  getOrder('ov:'+kind,function(mi){return kindSum(st.mem[mi],kind);}).forEach(function(mi){
+    var name=NAMES[mi];
+    var m=st.mem[mi], sum=kindSum(m,kind);
+    h+='<a class="who" href="#member-'+mi+'"><span class="nm">'+name+'</span></a>';
+    evs.forEach(function(ev){
+      if(ev.skip.indexOf(mi)>=0){h+='<div class="ovc na2" title="不参加" aria-label="'+name+' '+label+ev.tab+' 不参加">×</div>';return;}
+      var c=m.ev[ev.id]||0;
+      h+='<button type="button" class="ovc'+(c?' has':'')+'" data-go="'+ev.id+'" aria-label="'+name+' '+label+ev.tab+' '+c+'枚">'+(c||'·')+'</button>';
+    });
+    h+='<div class="ovc tot">'+(sum||'·')+'</div>';
+  });
+  h+='<div class="who foot"><span class="nm">合計</span></div>';
+  evs.forEach(function(ev){h+='<div class="ovc foot">'+(st.ev[ev.id].total||'·')+'</div>';});
+  h+='<div class="ovc foot tot">'+(kind==='on'?st.on:st.off)+'</div>';
+  h+='</div>';
+  return h;
+}
+function overview(st){
+  var h='<p class="hint" style="margin-top:14px">日付のマスをタップすると、その日の入力画面に移動します。名前をタップすると、その人の個人画面に移動します。</p>';
+  h+=sortBar();
+  h+='<h3 class="ovh">メンバー別 合計</h3><div class="grid" style="--cols:3">';
+  h+='<div class="hd who">メンバー</div><div class="hd"><b>対面</b></div><div class="hd"><b>オンライン</b></div><div class="hd"><b>計</b></div>';
+  getOrder('ov:all',function(mi){return st.mem[mi].total;}).forEach(function(mi){
+    var name=NAMES[mi];
+    var m=st.mem[mi], a=kindSum(m,'off'), b=kindSum(m,'on');
+    h+='<a class="who" href="#member-'+mi+'"><span class="nm">'+name+'</span></a>';
+    h+='<div class="ovc'+(a?' has':'')+'">'+(a||'·')+'</div><div class="ovc'+(b?' has':'')+'">'+(b||'·')+'</div><div class="ovc tot">'+(m.total||'·')+'</div>';
+  });
+  h+='<div class="who foot"><span class="nm">合計</span></div><div class="ovc foot">'+st.off+'</div><div class="ovc foot">'+st.on+'</div><div class="ovc foot tot">'+st.total+'</div>';
+  h+='</div>';
+  h+='<h3 class="ovh">対面（日付別）</h3>'+ovGrid('off',st);
+  h+='<h3 class="ovh">オンライン（日付別）</h3>'+ovGrid('on',st);
+  return h;
+}
+
+function render(){
+  var st=stats();
+  renderHero(st);
+  renderTabs(st);
+  var ev=null;
+  for(var i=0;i<EVENTS.length;i++){if(EVENTS[i].id===cur) ev=EVENTS[i];}
+  view.innerHTML=cur==='member'?memberView(st):(cur==='slots'?slotsView(st):(ev?eventView(ev,st):overview(st)));
+  $('mode').hidden=!(ev||cur==='member');
+  pulse=null;
+}
+
+function centerTab(){
+  var a=$('tabs').querySelector('[aria-current="page"]');
+  if(!a) return;
+  var r=a.parentElement;
+  if(r&&r.classList.contains('trow')) r.scrollLeft=a.offsetLeft-(r.clientWidth-a.offsetWidth)/2;
+}
+
+function route(first){
+  var h=location.hash.replace('#','');
+  var ok=h==='list'||h==='slots'||EVENTS.some(function(e){return e.id===h;});
+  var mm=/^member(?:-(\d+))?$/.exec(h);
+  if(mm){
+    if(mm[1]!==undefined&&+mm[1]<NAMES.length) selMem=+mm[1];
+    try{localStorage.setItem(LS+'-mem',String(selMem));}catch(x){}
+    cur='member';
+  }else{cur=ok?h:'list';}
+  orders={};
+  render();
+  centerTab();
+  if(!first){
+    var top=$('hero').offsetHeight;
+    if(window.scrollY>top) window.scrollTo(0,top);
+  }
+}
+
+function bump(key){
+  var v=(counts[key]||0)+(mode==='add'?1:-1);
+  v=Math.max(0,Math.min(99,v));
+  if(v) counts[key]=v; else delete counts[key];
+  saveLocal();
+  pulse=key;
+  render();
+}
+
+view.addEventListener('click',function(e){
+  var so=e.target.closest('button[data-sort]');
+  if(so){
+    sortMode=so.getAttribute('data-sort');
+    try{localStorage.setItem(LS+'-sort',sortMode);}catch(x){}
+    orders={}; render(); return;
+  }
+  var sp=e.target.closest('button[data-step]');
+  if(sp){
+    selMem=(selMem+(+sp.getAttribute('data-step'))+NAMES.length)%NAMES.length;
+    location.hash='member-'+selMem; return;
+  }
+  var b=e.target.closest('button[data-k]');
+  if(b){bump(b.getAttribute('data-k'));return;}
+  var g=e.target.closest('[data-go]');
+  if(g){location.hash=g.getAttribute('data-go');}
+});
+
+view.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='memSel'){
+    selMem=+e.target.value;
+    location.hash='member-'+selMem;
+  }
+});
+
+function setMode(m){
+  mode=m;
+  $('mAdd').className=m==='add'?'on':'';
+  $('mSub').className=m==='sub'?'on sub':'';
+  $('mAdd').setAttribute('aria-pressed',m==='add');
+  $('mSub').setAttribute('aria-pressed',m==='sub');
+  document.body.setAttribute('data-mode',m);
+}
+$('mAdd').addEventListener('click',function(){setMode('add');});
+$('mSub').addEventListener('click',function(){setMode('sub');});
+
+window.addEventListener('hashchange',function(){route(false);});
+counts=loadLocal();
+try{var sv=localStorage.getItem(LS+'-sort'); if(sv==='desc'||sv==='asc') sortMode=sv;}catch(x){}
+try{var mv=parseInt(localStorage.getItem(LS+'-mem'),10); if(mv>=0&&mv<NAMES.length) selMem=mv;}catch(x){}
+setMode('add');
+setStatus();
+route(true);
+})();
+</script>
+</body>
+</html>
